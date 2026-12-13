@@ -1,0 +1,266 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          options validvarname=v7;
+NOTE: Option VALIDVARNAME changed to V7.
+5          libname imm ".";
+NOTE: Library IMM assigned path=..
+6          data imm.study;
+7          	infile datalines dsd truncover;
+8          	input Province_territory :$30. Year Secondary_or_less :$10. Post_Secondary :$10. Other_Studies :$10. Study_level_not_stated :$10. Total :$10.;
+9          datalines;
+22         ;
+23         run;
+
+NOTE: The data set IMM.STUDY has 12 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+24
+25         data imm.study_na;
+26         	infile datalines dsd truncover;
+27         	input Year C D Province___Territory_not_stated;
+28         datalines;
+32         ;
+33         run;
+
+NOTE: The data set IMM.STUDY_NA has 3 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+34
+35         data imm.study_new;
+36         	set imm.study;
+37         	Secon_less=input(Secondary_or_less, 20.);
+38         	Post=input(Post_Secondary, 20.);
+39         	Others=input(Other_Studies, 20.);
+40         	N_stated=input(Study_level_not_stated, 20.);
+41         	Total_new=input(Total, 20.);
+42         	keep Secon_less Post Others N_Stated Province_territory Year Total_new;
+43         run;
+
+NOTE: There were 12 observations read from the data set IMM.STUDY.
+NOTE: The data set IMM.STUDY_NEW has 12 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+44
+45         proc sort data=imm.study_new out=imm.sorted_study;
+46         	by Year;
+47         run;
+NOTE: There were 12 observations read from the data set IMM.STUDY_NEW.
+NOTE: The data set IMM.SORTED_STUDY has 12 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+48
+49         proc means data=imm.sorted_study sum;
+50         	var Secon_less;
+51         	class Year;
+52         	output sum=out=imm.Second;
+53         run;
+NOTE: The data set IMM.SECOND has 4 observations and 4 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+54
+55         proc means data=imm.sorted_study sum;
+56         	var Post;
+57         	class Year;
+58         	output sum=out=imm.Post;
+59         run;
+NOTE: The data set IMM.POST has 4 observations and 4 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+60
+61         proc means data=imm.sorted_study sum;
+62         	var Others;
+63         	class Year;
+64         	output sum=out=imm.Others;
+65         run;
+NOTE: The data set IMM.OTHERS has 4 observations and 4 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+66
+67         proc means data=imm.sorted_study sum;
+68         	var N_stated;
+69         	class Year;
+70         	output sum=out=imm.N_stated;
+71         run;
+NOTE: The data set IMM.N_STATED has 4 observations and 4 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+72
+73         data imm.combined_study;
+74         	merge imm.Second imm.Post imm.Others imm.N_stated;
+75         	by Year;
+76
+77         	if missing(Year) then
+78         		delete;
+79         	keep Year Secon_less Post Others N_Stated;
+80         run;
+
+NOTE: There were 4 observations read from the data set IMM.SECOND.
+NOTE: There were 4 observations read from the data set IMM.POST.
+NOTE: There were 4 observations read from the data set IMM.OTHERS.
+NOTE: There were 4 observations read from the data set IMM.N_STATED.
+NOTE: The data set IMM.COMBINED_STUDY has 3 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+81
+82         /* Sum permits for all study levels by Year */
+83         data imm.totalnew;
+84         	set imm.sorted_study;
+85         	by Year;
+86
+87         	if first.Year then
+88         		Yeartotal=0;
+89         	Yeartotal + Total_new;
+90
+91         	if last.Year;
+92         	keep Year Yeartotal;
+93         run;
+
+NOTE: There were 12 observations read from the data set IMM.SORTED_STUDY.
+NOTE: The data set IMM.TOTALNEW has 3 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+94
+95         /* Culculate the total permits PLUS province not stated */
+96         proc sort data=imm.study_na out=imm.sorted_NA (drop=C D);
+97         	by Year;
+98         run;
+NOTE: There were 3 observations read from the data set IMM.STUDY_NA.
+NOTE: The data set IMM.SORTED_NA has 3 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+99
+100        data imm.study_total (rename=(Province___Territory_not_stated=Not_stated));
+101        	merge imm.totalnew imm.sorted_NA imm.combined_study;
+102        	by Year;
+103
+104        	if missing(Year) then
+105        		delete;
+106        run;
+
+NOTE: There were 3 observations read from the data set IMM.TOTALNEW.
+NOTE: There were 3 observations read from the data set IMM.SORTED_NA.
+NOTE: There were 3 observations read from the data set IMM.COMBINED_STUDY.
+NOTE: The data set IMM.STUDY_TOTAL has 3 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+107
+108        /* Calculate the ratio of Post Secondary in total permits by Year */
+109        data imm.year_total;
+110        	set imm.study_total;
+111        	by Year;
+112        	Y_total=Not_stated+Yeartotal;
+113        	Post_rate=Post/Y_total;
+114        	format Y_total Secon_less Post Others comma8.;
+115        	keep Year Y_total Post_rate;
+116        	format Post_rate Sec_rate Other_rate N_rate percent8.;
+117        run;
+NOTE: Variable Sec_rate is uninitialized.
+NOTE: Variable Other_rate is uninitialized.
+NOTE: Variable N_rate is uninitialized.
+
+NOTE: There were 3 observations read from the data set IMM.STUDY_TOTAL.
+NOTE: The data set IMM.YEAR_TOTAL has 3 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+118
+119        /* Create a bar chart to present the trend of the total study permits since 2000 */
+120        options orientation=landscape;
+NOTE: Option ORIENTATION changed to LANDSCAPE.
+121
+122        /* Set the graphics environment */
+123
+124        /* Define title and footnote */
+125        title 'Total Study Permits and Post Secondary Ratio';
+126        footnote '';
+127
+128        /* Generate plot */
+129        proc sgplot data=imm.year_total (rename=(Y_total=Study_Permit_Numbers
+130        		Post_rate=Post_Secondary_Ratio)) noborder;
+131        	vbar Year / response=Study_Permit_Numbers stat=sum clusterwidth=1 datalabel
+132        		dataskin=matte barwidth=0.6;
+133        	vline Year / response=Post_Secondary_Ratio y2axis nostatlabel;
+134        	xaxis display=all;
+135        	yaxis display=all values=(100000 200000 300000 400000 500000 600000 700000);
+136        	format Study_Permit_Numbers comma8.;
+137        run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.24 seconds
+      cpu time            0.22 seconds
+      
+
+138
+139        /* Find out top 3 provinces with study level of Post Secondary since 2010 */
+140        proc sort data=imm.sorted_study;
+141        	by Year descending Post;
+142        run;
+NOTE: There were 12 observations read from the data set IMM.SORTED_STUDY.
+NOTE: The data set IMM.SORTED_STUDY has 12 observations and 7 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+143
+144        data imm.top3_byYear;
+145        	do i=1 by 1 until (last.Year);
+146        		set imm.sorted_study (where=(Year in (2010, 2011, 2012, 2013, 2014, 2015,
+147        			2016, 2017, 2018, 2019)));
+148        		by Year descending Post;
+149
+150        		if i<=3 then
+151        			output;
+152        		format Post comma20.;
+153        		keep Province_territory Year Post;
+154        	end;
+155        run;
+
+NOTE: There were 12 observations read from the data set IMM.SORTED_STUDY.
+      WHERE Year in (2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019);
+NOTE: The data set IMM.TOP3_BYYEAR has 9 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

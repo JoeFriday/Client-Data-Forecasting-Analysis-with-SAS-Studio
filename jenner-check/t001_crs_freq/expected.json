@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-13T08:48:28.404629Z",
+  "_captured_run_id": "r_04e8cea6d3c94c8889c4a84edf054714",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set IMM.CRS has 9 observations and 4 variables.",
+    "NOTE: The data set IMM.CRS_NEW has 9 observations and 4 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

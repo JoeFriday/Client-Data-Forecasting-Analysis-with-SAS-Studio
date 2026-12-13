@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-13T08:48:32.075671Z",
+  "_captured_run_id": "r_c3a9d7aa9a0740108bda4115286aa975",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set IMM.ORIGIN has 8 observations and 2 variables.",
+    "NOTE: The data set IMM.NEW_ORIGIN has 7 observations and 2 variables.",
+    "NOTE: The data set IMM.SORTED_ORIGIN has 7 observations and 2 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

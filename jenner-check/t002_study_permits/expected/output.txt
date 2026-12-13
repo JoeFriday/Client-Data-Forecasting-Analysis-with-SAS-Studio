@@ -1,0 +1,64 @@
+                                                   The Jenner System               08:48 Sunday, December 13, 2026     1
+
+                                                  The MEANS Procedure
+
+                                             Analysis Variable : Secon_less
+
+                                                            N
+                                                  Year    Obs              Sum
+                                          ------------------------------------
+                                                  2017      4    25500.0000000
+
+                                                  2018      4    27500.0000000
+
+                                                  2019      4    29500.0000000
+                                          ------------------------------------
+
+                                                   The Jenner System               08:48 Sunday, December 13, 2026     2
+
+                                                  The MEANS Procedure
+
+                                               Analysis Variable : Post
+
+                                                           N
+                                                 Year    Obs               Sum
+                                         -------------------------------------
+                                                 2017      4    292000.0000000
+
+                                                 2018      4    330000.0000000
+
+                                                 2019      4    368000.0000000
+                                         -------------------------------------
+
+                                                   The Jenner System               08:48 Sunday, December 13, 2026     3
+
+                                                  The MEANS Procedure
+
+                                               Analysis Variable : Others
+
+                                                            N
+                                                  Year    Obs              Sum
+                                          ------------------------------------
+                                                  2017      4    18000.0000000
+
+                                                  2018      4    19300.0000000
+
+                                                  2019      4    20600.0000000
+                                          ------------------------------------
+
+                                                   The Jenner System               08:48 Sunday, December 13, 2026     4
+
+                                                  The MEANS Procedure
+
+                                             Analysis Variable : N_stated
+
+                                                            N
+                                                  Year    Obs             Sum
+                                          -----------------------------------
+                                                  2017      4    1900.0000000
+
+                                                  2018      4    1720.0000000
+
+                                                  2019      4    1500.0000000
+                                          -----------------------------------
+
