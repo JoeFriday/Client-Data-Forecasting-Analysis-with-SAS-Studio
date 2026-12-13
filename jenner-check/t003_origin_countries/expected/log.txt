@@ -1,0 +1,88 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          options validvarname=v7;
+NOTE: Option VALIDVARNAME changed to V7.
+5          libname imm ".";
+NOTE: Library IMM assigned path=..
+6
+7          data imm.origin;
+8          	infile datalines dsd truncover;
+9          	input Country_of_Citizenship :$40. U :$10.;
+10         datalines;
+19         ;
+20         run;
+
+NOTE: The data set IMM.ORIGIN has 8 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+21
+22         /* Preparing Data_3 */
+23         data imm.new_origin (keep=Y2019_new Country);
+24         	set imm.origin (rename=(U=Y2019));
+25
+26         	if Country_of_Citizenship="Total unique persons" then
+27         		delete;
+28         	Country=scan(Country_of_Citizenship, 1, ",");
+29         	Y2019_new=input(Y2019, 20.);
+30         run;
+
+NOTE: There were 8 observations read from the data set IMM.ORIGIN.
+NOTE: The data set IMM.NEW_ORIGIN has 7 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+31         /* Explore the top 5 origin countries for Canadian Immigrants */
+32         proc print data=imm.origin (keep=U Country_of_Citizenship);
+33         	where Country_of_Citizenship="Total unique persons";
+34         run;
+
+NOTE: There were 1 observations read from the data set IMM.ORIGIN.
+      WHERE Country_of_Citizenship='Total unique persons';
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+35
+36         proc sort data=imm.new_origin out=imm.sorted_origin;
+37         	by descending Y2019_new;
+38         run;
+NOTE: There were 7 observations read from the data set IMM.NEW_ORIGIN.
+NOTE: The data set IMM.SORTED_ORIGIN has 7 observations and 2 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+39
+40         data imm.sorted5;
+41         	set imm.sorted_origin (obs=221);
+42
+43         	if missing(Country) or missing(Y2019_new) then
+44         		delete;
+45         	percent=Y2019_new/642480;
+46         run;
+
+NOTE: There were 7 observations read from the data set IMM.SORTED_ORIGIN.
+NOTE: The data set IMM.SORTED5 has 7 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+47
+48         proc format;
+49         	picture perfmt 0-high='000.00%';
+NOTE: Format PERFMT has been output.
+NOTE: PROCEDURE FORMAT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_crs_freq",
+  "source_file": "Canada Immigration.sas",
+  "source_blob_sha": "e440a3afa1a8e163724df3298bd8d57454882d14",
+  "source_commit": "10c86e0f6900c19e966f0a70e7c8d752cd4b7599",
+  "notes": "Program-by-year invitation counts (PROC FREQ with freqplot) from the CRS data step; mock rows replace the CSV import and the original goptions/GPLOT chart is not included."
+}
